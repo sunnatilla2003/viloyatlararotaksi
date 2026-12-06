@@ -53,15 +53,25 @@ viloyatlararo-taksi/
     └── admin/                       # /admin panel
 ```
 
-## Lokal ishga tushirish (hozirgi bosqich)
+## Holat
+
+- ✅ Backend: FastAPI API (auth, pitak/reyslar, YHQ testlari, garaj, lizing, reyting, do'kon, admin), 11 test
+- ✅ Frontend: PWA, Three.js 3D trassa (ob-havo, radar, YPX, zapravka, choyxona, dovonlar)
+- ✅ 17 ta mashina: Matiz, Nexia 1/3, Spark, Cobalt, Gentra, Lacetti, Onix, Monza, Malibu, Kia K5, Sonata, BYD...
+- ⏳ Click/Payme haqiqiy to'lovlari ulanmagan (faqat test rejim)
+
+## Lokal ishga tushirish
 
 ```bash
 cd backend
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
-python -m app.db.init_db        # baza + boshlang'ich ma'lumotlar
 pytest -q                       # testlar
+uvicorn app.main:app --reload   # server (baza avtomatik yaratiladi)
 ```
+
+Brauzerda: http://localhost:8000 — o'yin, http://localhost:8000/admin — admin panel
+(standart admin: `admin` / `Admin12345!` — ishlab chiqarishda albatta o'zgartiring).
 
 PostgreSQL uchun `.env` da `DATABASE_URL=postgresql+asyncpg://user:parol@localhost:5432/taksi_db` qiling.

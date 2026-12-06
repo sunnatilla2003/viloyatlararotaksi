@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Viloyatlararo Taksi: O'zbekiston Yo'llari</title>
+  <meta name="description" content="O'zbek mashinalarida viloyatlararo taksi haydash simulyatori">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon.svg">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ KIRISH ============ -->
+  <section id="screen-auth" class="screen active">
+    <div class="auth-wrap">
+      <div class="logo">
+        <div class="logo-car">🚕</div>
+        <h1>Viloyatlararo Taksi</h1>
+        <p class="subtitle">O'zbekiston yo'llari</p>
+      </div>
+      <button class="btn btn-primary btn-lg" id="btn-guest">▶ Mehmon sifatida o'ynash</button>
+      <div class="divider"><span>yoki</span></div>
+      <div class="tabs small" id="auth-tabs">
+        <button class="tab active" data-tab="login">Kirish</button>
+        <button class="tab" data-tab="register">Ro'yxatdan o'tish</button>
+      </div>
+      <form id="form-login" class="form">
+        <input name="username" placeholder="Login" autocomplete="username" required>
+        <input name="password" type="password" placeholder="Parol" autocomplete="current-password" required>
+        <button class="btn btn-secondary" type="submit">Kirish</button>
+      </form>
+      <form id="form-register" class="form hidden">
+        <input name="display_name" placeholder="Ismingiz (masalan: Sardor aka)" required minlength="2">
+        <input name="username" placeholder="Login (lotin harflari)" autocomplete="username" required>
+        <input name="password" type="password" placeholder="Parol (kamida 6 belgi)" autocomplete="new-password" required minlength="6">
+        <button class="btn btn-secondary" type="submit">Ro'yxatdan o'tish</button>
+      </form>
+      <p class="muted center tiny">Ta'limiy o'yin: YHQ, O'zbekiston geografiyasi va moliyaviy savodxonlik</p>
+    </div>
+  </section>
+
+  <!-- ============ BOSHLANG'ICH MASHINA ============ -->
+  <section id="screen-starter" class="screen">
+    <div class="page">
+      <h2 class="center">Birinchi mashinangizni tanlang</h2>
+      <p class="muted center">Bepul! Keyin pitakda pul ishlab, Cobalt, Gentra va Malibugacha yetasiz.</p>
+      <div id="starter-list" class="card-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============ ASOSIY ============ -->
+  <section id="screen-main" class="screen">
+    <header class="topbar">
+      <div class="stat" title="Balans"><span>💰</span><b id="hud-balance">0</b></div>
+      <div class="stat" title="Olmos"><span>💎</span><b id="hud-diamonds">0</b></div>
+      <div class="stat level" title="Daraja">
+        <span id="hud-level">1</span>
+        <div class="xpbar"><i id="hud-xp"></i></div>
+      </div>
+      <div class="stat" title="Energiya"><span>⚡</span><b id="hud-energy">100</b></div>
+      <div class="stat" title="Reyting"><span>⭐</span><b id="hud-rating">5.0</b></div>
+    </header>
+
+    <main class="content">
+      <!-- PITAK -->
+      <div id="tab-pitak" class="tab-page active">
+        <div class="region-hero" id="pitak-hero"></div>
+        <div class="row gap">
+          <button class="btn btn-secondary flex1" id="btn-rest">🍲 Choyxona</button>
+          <button class="btn btn-secondary flex1" id="btn-practice">📘 YHQ mashq</button>
+        </div>
+        <div class="active-car-mini" id="pitak-car"></div>
+        <h3>Yo'nalishlar</h3>
+        <div id="route-list" class="list"></div>
+      </div>
+
+      <!-- XARITA -->
+      <div id="tab-map" class="tab-page">
+        <h3>O'zbekiston xaritasi</h3>
+        <p class="muted tiny">Viloyatga bosing: litsenziya, faktlar va mahalliy taomlar</p>
+        <div class="map-wrap"><svg id="map" viewBox="0 0 100 72"></svg></div>
+        <div id="map-legend" class="legend">
+          <span><i class="dot me"></i>Siz shu yerdasiz</span>
+          <span><i class="dot open"></i>Litsenziya bor</span>
+          <span><i class="dot locked"></i>Yopiq</span>
+        </div>
+        <div id="region-list" class="list"></div>
+      </div>
+
+      <!-- GARAJ -->
+      <div id="tab-garage" class="tab-page">
+        <div class="tabs small" id="garage-tabs">
+          <button class="tab active" data-tab="mine">Mening garajim</button>
+          <button class="tab" data-tab="salon">Avtosalon</button>
+        </div>
+        <div id="garage-mine"></div>
+        <div id="garage-salon" class="hidden"></div>
+      </div>
+
+      <!-- REYTING -->
+      <div id="tab-rating" class="tab-page">
+        <h3>🏆 Usta Taksichilar</h3>
+        <div class="tabs small" id="lb-tabs">
+          <button class="tab active" data-tab="weekly">Hafta</button>
+          <button class="tab" data-tab="monthly">Oy</button>
+          <button class="tab" data-tab="all_time">Umumiy</button>
+        </div>
+        <div id="lb-me"></div>
+        <div id="lb-list" class="list"></div>
+      </div>
+
+      <!-- DO'KON -->
+      <div id="tab-shop" class="tab-page">
+        <h3>💎 Do'kon</h3>
+        <div id="shop-note" class="note"></div>
+        <div id="shop-list" class="card-grid"></div>
+        <div class="card">
+          <h4>Olmosni so'mga almashtirish</h4>
+          <div class="row gap">
+            <input type="number" id="exchange-amount" min="1" value="10" class="flex1">
+            <button class="btn btn-secondary" id="btn-exchange">Almashtirish</button>
+          </div>
+          <p class="muted tiny" id="exchange-rate"></p>
+        </div>
+      </div>
+
+      <!-- PROFIL -->
+      <div id="tab-profile" class="tab-page">
+        <div id="profile-box"></div>
+      </div>
+    </main>
+
+    <nav class="bottomnav">
+      <button class="nav active" data-tab="pitak"><span>🚖</span>Pitak</button>
+      <button class="nav" data-tab="map"><span>🗺️</span>Xarita</button>
+      <button class="nav" data-tab="garage"><span>🔧</span>Garaj</button>
+      <button class="nav" data-tab="rating"><span>🏆</span>Reyting</button>
+      <button class="nav" data-tab="shop"><span>💎</span>Do'kon</button>
+      <button class="nav" data-tab="profile"><span>👤</span>Profil</button>
+    </nav>
+  </section>
+
+  <!-- ============ O'YIN (TRASSA) ============ -->
+  <section id="screen-game" class="screen">
+    <canvas id="game-canvas"></canvas>
+    <div class="game-hud">
+      <div class="hud-top">
+        <div class="hud-route" id="g-route"></div>
+        <div class="progress"><i id="g-progress"></i><div id="g-markers"></div></div>
+        <div class="hud-row">
+          <span id="g-km">0 km</span>
+          <span id="g-weather"></span>
+          <span id="g-time">00:00</span>
+          <button class="hud-btn" id="g-pause">⏸</button>
+        </div>
+      </div>
+      <div class="hud-left">
+        <div class="limit-sign" id="g-limit">100</div>
+        <div class="speedo"><b id="g-speed">0</b><small>km/soat</small></div>
+        <div class="fuel"><span>⛽</span><div class="bar"><i id="g-fuel"></i></div></div>
+        <div class="hud-chips">
+          <span id="g-radars" title="Radar">📸 0</span>
+          <span id="g-hits" title="To'qnashuv">💥 0</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button class="hud-btn wide" id="g-ac">❄️ Konditsioner: o'chiq</button>
+        <button class="hud-btn wide" id="g-cam">📷 Kamera (V)</button>
+        <div id="g-next" class="next-obj"></div>
+      </div>
+      <div id="g-toast" class="g-toast"></div>
+      <div id="g-bubble" class="bubble hidden"></div>
+    </div>
+    <div class="touch-controls" id="touch-controls">
+      <div class="tc-left">
+        <button class="tc" data-key="left">◀</button>
+        <button class="tc" data-key="right">▶</button>
+      </div>
+      <div class="tc-right">
+        <button class="tc brake" data-key="down">TORMOZ</button>
+        <button class="tc gas" data-key="up">GAZ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODAL ============ -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="loader" class="loader hidden"><div class="spinner"></div></div>
+</div>
+
+<script src="/js/api.js"></script>
+<script type="module" src="/js/game3d.js"></script>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

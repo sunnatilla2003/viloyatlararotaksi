@@ -1,0 +1,22 @@
+# Render.com uchun sozlama: o'yin kompyuter o'chiq bo'lsa ham internetda ishlaydi.
+# Ma'lumotlar bazasi: bepul PostgreSQL (masalan neon.tech) — DATABASE_URL ni Render panelida kiriting.
+services:
+  - type: web
+    name: viloyatlararo-taksi
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.0"
+      - key: DEBUG
+        value: "false"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false          # postgresql+asyncpg://... (Render panelida qo'lda kiritiladi)
+      - key: FIRST_ADMIN_PASSWORD
+        sync: false          # yangi, kuchli admin paroli

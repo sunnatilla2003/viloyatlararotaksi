@@ -9,3 +9,5 @@ venv/
 .DS_Store
 node_modules/
 *.zip
+tools/
+.claude/settings.local.json

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — Viloyatlararo Taksi</title>
+  <link rel="icon" href="/icons/icon.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { overflow: auto; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .kpi b { display: block; font-size: 1.4rem; color: var(--yellow); }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .tbl { background: var(--card); border-radius: 12px; overflow-x: auto; border: 1px solid var(--line); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row" style="justify-content:space-between">
+    <h1>🛠 Admin panel</h1>
+    <div class="row gap"><a href="/" class="btn btn-secondary btn-sm" style="text-decoration:none">← O'yin</a>
+      <button class="btn btn-red btn-sm hidden" id="logout">Chiqish</button></div>
+  </div>
+
+  <form id="login" class="card form" style="max-width:360px">
+    <h3>Admin sifatida kirish</h3>
+    <input name="username" placeholder="Login" required>
+    <input name="password" type="password" placeholder="Parol" required>
+    <button class="btn btn-primary">Kirish</button>
+    <p class="red tiny" id="login-err"></p>
+  </form>
+
+  <div id="panel" class="hidden">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-t="stats">Statistika</button>
+      <button class="tab" data-t="users">Foydalanuvchilar</button>
+      <button class="tab" data-t="billboards">Bilbordlar</button>
+      <button class="tab" data-t="questions">YHQ savollari</button>
+      <button class="tab" data-t="cars">Mashinalar</button>
+    </div>
+    <section id="t-stats"><div class="kpis" id="kpis"></div></section>
+    <section id="t-users" class="hidden">
+      <div class="row gap"><input id="uq" placeholder="Qidirish (login yoki ism)"><button class="btn btn-secondary" id="usearch">Qidirish</button></div>
+      <p></p><div class="tbl"><table id="users"></table></div>
+    </section>
+    <section id="t-billboards" class="hidden">
+      <form id="bb-form" class="card form">
+        <h4>Yangi bilbord (yo'l chetidagi reklama)</h4>
+        <div class="grid2">
+          <input name="title" placeholder="Sarlavha" required>
+          <input name="advertiser" placeholder="Reklama beruvchi">
+          <input name="text" placeholder="Matn">
+          <input name="target_url" placeholder="Havola (ixtiyoriy)">
+          <label class="row gap tiny">Fon <input name="bg_color" type="color" value="#1d4ed8" style="width:60px;padding:2px"></label>
+          <label class="row gap tiny">Matn rangi <input name="text_color" type="color" value="#ffffff" style="width:60px;padding:2px"></label>
+          <input name="priority" type="number" value="5" placeholder="Ustuvorlik">
+        </div>
+        <button class="btn btn-primary">Qo'shish</button>
+      </form>
+      <div class="tbl"><table id="billboards"></table></div>
+    </section>
+    <section id="t-questions" class="hidden">
+      <form id="q-form" class="card form">
+        <h4>Yangi YHQ savoli</h4>
+        <input name="text" placeholder="Savol matni" required>
+        <div class="grid2">
+          <input name="o0" placeholder="A variant" required><input name="o1" placeholder="B variant" required>
+          <input name="o2" placeholder="C variant (ixtiyoriy)"><input name="o3" placeholder="D variant (ixtiyoriy)">
+        </div>
+        <div class="grid2">
+          <select name="correct_index"><option value="0">To'g'ri: A</option><option value="1">To'g'ri: B</option><option value="2">To'g'ri: C</option><option value="3">To'g'ri: D</option></select>
+          <select name="category">
+            <option>umumiy</option><option>tezlik</option><option>belgilar</option><option>chorraha</option><option>quvib_otish</option>
+            <option>piyodalar</option><option>xavfsizlik</option><option>birinchi_yordam</option><option>texnik_holat</option>
+          </select>
+        </div>
+        <input name="explanation" placeholder="Izoh (to'g'ri javob nega to'g'ri)">
+        <select name="difficulty"><option value="1">Oson</option><option value="2">O'rta</option><option value="3">Qiyin</option></select>
+        <button class="btn btn-primary">Qo'shish</button>
+      </form>
+      <div class="tbl"><table id="questions"></table></div>
+    </section>
+    <section id="t-cars" class="hidden"><div class="tbl"><table id="cars"></table></div></section>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/js/api.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const fmt = (n) => Math.round(n || 0).toLocaleString("ru-RU").replace(/,/g, " ");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function toast(m, t = "") { const el = $("#toast"); el.textContent = m; el.className = `toast show ${t}`; setTimeout(() => el.classList.remove("show"), 2500); }
+  async function safe(fn) { try { return await fn(); } catch (e) { toast(e.message, "error"); throw e; } }
+
+  async function enter() {
+    try {
+      const me = await API.get("/auth/me");
+      if (!me.is_admin) { $("#login-err").textContent = "Bu akkaunt admin emas"; return; }
+      $("#login").classList.add("hidden"); $("#panel").classList.remove("hidden"); $("#logout").classList.remove("hidden");
+      show("stats");
+    } catch (_) { /* login formasi ko'rinadi */ }
+  }
+  $("#login").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const r = await API.post("/auth/login", Object.fromEntries(new FormData(e.target)));
+      API.setToken(r.access_token); enter();
+    } catch (err) { $("#login-err").textContent = err.message; }
+  };
+  $("#logout").onclick = () => { API.setToken(null); location.reload(); };
+
+  const loaders = { stats, users, billboards, questions, cars };
+  function show(t) {
+    document.querySelectorAll("#tabs .tab").forEach(b => b.classList.toggle("active", b.dataset.t === t));
+    Object.keys(loaders).forEach(k => $(`#t-${k}`).classList.toggle("hidden", k !== t));
+    loaders[t]();
+  }
+  document.querySelectorAll("#tabs .tab").forEach(b => b.onclick = () => show(b.dataset.t));
+
+  async function stats() {
+    const s = await safe(() => API.get("/admin/stats"));
+    const names = { users: "Foydalanuvchilar", guests: "Mehmonlar", banned: "Bloklangan", trips_completed: "Yakunlangan reyslar",
+      trips_failed: "Muvaffaqiyatsiz reyslar", total_km: "Jami km", payments_paid: "To'lovlar", revenue_uzs: "Tushum (so'm)",
+      questions: "YHQ savollari", billboards: "Bilbordlar", cars: "Mashinalar" };
+    $("#kpis").innerHTML = Object.entries(s).map(([k, v]) => `<div class="kpi"><span class="muted tiny">${names[k] || k}</span><b>${fmt(v)}</b></div>`).join("");
+  }
+  async function users() {
+    const q = $("#uq").value.trim();
+    const list = await safe(() => API.get(`/admin/users${q ? `?q=${encodeURIComponent(q)}` : ""}`));
+    $("#users").innerHTML = `<tr><th>ID</th><th>Login</th><th>Ism</th><th>Daraja</th><th>Balans</th><th>💎</th><th>Reys</th><th>⭐</th><th>Amallar</th></tr>` +
+      list.map(u => `<tr><td>${u.id}</td><td>${esc(u.username)} ${u.role === "admin" ? "👑" : ""}${u.is_guest ? " <small class='muted'>(mehmon)</small>" : ""}</td>
+        <td>${esc(u.display_name)}</td><td>${u.level}</td><td>${fmt(u.balance)}</td><td>${u.diamonds}</td><td>${u.total_trips}</td><td>${u.rating}</td>
+        <td class="row gap"><button class="btn btn-sm ${u.is_banned ? "btn-green" : "btn-red"}" data-ban="${u.id}" data-v="${!u.is_banned}">${u.is_banned ? "Blokdan chiqarish" : "Bloklash"}</button>
+        <button class="btn btn-sm btn-secondary" data-money="${u.id}">± So'm</button></td></tr>`).join("");
+    document.querySelectorAll("[data-ban]").forEach(b => b.onclick = async () => {
+      await safe(() => API.patch(`/admin/users/${b.dataset.ban}`, { is_banned: b.dataset.v === "true" })); users();
+    });
+    document.querySelectorAll("[data-money]").forEach(b => b.onclick = async () => {
+      const v = parseInt(prompt("Balansga qo'shish (manfiy — ayirish):", "1000000"), 10);
+      if (!v) return;
+      await safe(() => API.patch(`/admin/users/${b.dataset.money}`, { balance_delta: v })); users();
+    });
+  }
+  $("#usearch").onclick = users;
+
+  async function billboards() {
+    const list = await safe(() => API.get("/admin/billboards"));
+    $("#billboards").innerHTML = `<tr><th>Bilbord</th><th>Reklama beruvchi</th><th>Ustuvorlik</th><th>Ko'rishlar</th><th>Holat</th><th></th></tr>` +
+      list.map(b => `<tr><td><span style="background:${esc(b.bg_color)};color:${esc(b.text_color)};padding:3px 8px;border-radius:6px;display:inline-block">
+        <b>${esc(b.title)}</b><br><small>${esc(b.text)}</small></span></td><td>${esc(b.advertiser)}</td><td>${b.priority}</td><td>${fmt(b.impressions)}</td>
+        <td><button class="btn btn-sm btn-secondary" data-toggle="${b.id}">${b.is_active ? "✅ Faol" : "⏸ O'chiq"}</button></td>
+        <td><button class="btn btn-sm btn-red" data-del="${b.id}">O'chirish</button></td></tr>`).join("");
+    document.querySelectorAll("[data-toggle]").forEach(btn => btn.onclick = async () => {
+      const b = list.find(x => x.id === +btn.dataset.toggle);
+      const body = { title: b.title, text: b.text, advertiser: b.advertiser, bg_color: b.bg_color, text_color: b.text_color,
+        target_url: b.target_url, priority: b.priority, is_active: !b.is_active };
+      await safe(() => API.put(`/admin/billboards/${b.id}`, body)); billboards();
+    });
+    document.querySelectorAll("[data-del]").forEach(btn => btn.onclick = async () => {
+      if (!confirm("Bilbordni o'chirasizmi?")) return;
+      await safe(() => API.del(`/admin/billboards/${btn.dataset.del}`)); billboards();
+    });
+  }
+  $("#bb-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    f.priority = +f.priority || 0; if (!f.target_url) delete f.target_url;
+    await safe(() => API.post("/admin/billboards", f)); e.target.reset(); toast("Qo'shildi", "ok"); billboards();
+  };
+
+  async function questions() {
+    const list = await safe(() => API.get("/admin/questions"));
+    $("#questions").innerHTML = `<tr><th>#</th><th>Savol</th><th>Kategoriya</th><th>Ko'rsatildi</th><th>To'g'ri %</th><th></th></tr>` +
+      list.map(q => `<tr><td>${q.id}</td><td>${esc(q.text)}<br><small class="green">✓ ${esc(q.options[q.correct_index])}</small></td>
+        <td>${esc(q.category)}</td><td>${q.times_shown}</td><td>${q.success_rate}%</td>
+        <td><button class="btn btn-sm btn-secondary" data-q="${q.id}">${q.is_active ? "✅ Faol" : "⏸ O'chiq"}</button></td></tr>`).join("");
+    document.querySelectorAll("[data-q]").forEach(b => b.onclick = async () => { await safe(() => API.post(`/admin/questions/${b.dataset.q}/toggle`)); questions(); });
+  }
+  $("#q-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const options = [f.o0, f.o1, f.o2, f.o3].filter(x => x && x.trim());
+    await safe(() => API.post("/admin/questions", { text: f.text, options, correct_index: +f.correct_index,
+      explanation: f.explanation, category: f.category, difficulty: +f.difficulty }));
+    e.target.reset(); toast("Savol qo'shildi", "ok"); questions();
+  };
+
+  async function cars() {
+    const list = await safe(() => API.get("/admin/cars"));
+    $("#cars").innerHTML = `<tr><th>Mashina</th><th>Toifa</th><th>Narx</th><th>Daraja</th><th>Tarif</th><th>Holat</th></tr>` +
+      list.map(c => `<tr><td><b>${esc(c.brand)} ${esc(c.name)}</b></td><td>${c.category}</td>
+        <td>${c.diamond_price ? `${c.diamond_price} 💎` : fmt(c.price)}</td><td>${c.required_level}</td><td>×${c.fare_multiplier}</td>
+        <td><button class="btn btn-sm btn-secondary" data-car="${c.id}">${c.is_active ? "✅ Sotuvda" : "⏸ Yashirin"}</button></td></tr>`).join("");
+    document.querySelectorAll("[data-car]").forEach(b => b.onclick = async () => { await safe(() => API.post(`/admin/cars/${b.dataset.car}/toggle`)); cars(); });
+  }
+
+  if (API.token) enter();
+})();
+</script>
+</body>
+</html>

@@ -12,13 +12,41 @@ from app.core.config import settings
 
 _engine_kwargs: dict = {"echo": False, "future": True}
 
+
+def _normalize_url(url: str) -> tuple[str, dict]:
+    """Neon/Render bergan `postgresql://...?sslmode=require` manzilini asyncpg formatiga o'tkazadi."""
+    connect_args: dict = {}
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        url = "postgresql+asyncpg://" + url[len("postgresql://"):]
+    if url.startswith("postgresql+asyncpg://") and "?" in url:
+        base, query = url.split("?", 1)
+        keep = []
+        for part in query.split("&"):
+            key, _, val = part.partition("=")
+            if key == "sslmode":
+                if val in ("require", "verify-ca", "verify-full", "prefer"):
+                    connect_args["ssl"] = "require"
+            elif key == "channel_binding":
+                continue  # asyncpg bu parametrni qabul qilmaydi
+            else:
+                keep.append(part)
+        url = base + ("?" + "&".join(keep) if keep else "")
+    return url, connect_args
+
+
+_db_url, _pg_connect_args = _normalize_url(settings.DATABASE_URL)
+
 if settings.is_sqlite:
     # SQLite bitta faylga bir nechta oqimdan murojaat qilishi uchun
     _engine_kwargs["connect_args"] = {"check_same_thread": False}
 else:
-    _engine_kwargs.update(pool_size=10, max_overflow=20, pool_pre_ping=True, pool_recycle=1800)
+    _engine_kwargs.update(pool_size=5, max_overflow=5, pool_pre_ping=True, pool_recycle=300)
+    if _pg_connect_args:
+        _engine_kwargs["connect_args"] = _pg_connect_args
 
-engine = create_async_engine(settings.DATABASE_URL, **_engine_kwargs)
+engine = create_async_engine(_db_url, **_engine_kwargs)
 
 if settings.is_sqlite:
 
