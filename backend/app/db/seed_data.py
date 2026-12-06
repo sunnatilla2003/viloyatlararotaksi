@@ -1,0 +1,603 @@
+"""
+Boshlang'ich ma'lumotlar: 13 hudud, ta'limiy faktlar, marshrutlar, mashinalar,
+YHQ savollari, reklama bilbordlari va do'kon mahsulotlari.
+
+Narxlar "o'yin so'mi"da: yo'l haqi real hayotga yaqin, mashina narxlari esa
+o'yin tezroq rivojlanishi uchun ~10 barobar arzonlashtirilgan.
+"""
+
+# ---------------------------------------------------------------------------
+# HUDUDLAR
+# map_x / map_y — O'zbekiston xaritasidagi taxminiy joylashuv, foizda (g'arb→sharq, shimol→janub)
+# ---------------------------------------------------------------------------
+REGIONS: list[dict] = [
+    {
+        "code": "toshkent", "name": "Toshkent shahri va viloyati", "short_name": "Toshkent",
+        "center_city": "Toshkent", "pitak_name": "Qo'yliq pitagi", "plate_code": "01",
+        "map_x": 78.0, "map_y": 40.0, "license_price": 0, "required_level": 1, "is_starting": True,
+        "specialty_food": "Toshkent palovi", "specialty_food_energy": 40, "specialty_food_price": 35_000,
+        "parcel_goods": "hujjatlar, kiyim-kechak, maishiy texnika",
+        "greeting": "Poytaxtga xush kelibsiz! Probkada sabr qiling, svetoforda “tik-tok” ko'rmang!",
+        "color": "#0ea5e9", "sort_order": 1,
+    },
+    {
+        "code": "sirdaryo", "name": "Sirdaryo viloyati", "short_name": "Sirdaryo",
+        "center_city": "Guliston", "pitak_name": "Guliston avtovokzali", "plate_code": "20",
+        "map_x": 73.0, "map_y": 49.0, "license_price": 300_000, "required_level": 1, "is_starting": False,
+        "specialty_food": "Sirdaryo balig'i", "specialty_food_energy": 35, "specialty_food_price": 30_000,
+        "parcel_goods": "baliq, paxta yog'i, qovun",
+        "greeting": "Guliston — gullar yurti! Baliq yemay ketsangiz, sirdaryoliklar xafa bo'ladi.",
+        "color": "#22c55e", "sort_order": 2,
+    },
+    {
+        "code": "jizzax", "name": "Jizzax viloyati", "short_name": "Jizzax",
+        "center_city": "Jizzax", "pitak_name": "Jizzax markaziy pitagi", "plate_code": "25",
+        "map_x": 67.0, "map_y": 55.0, "license_price": 0, "required_level": 1, "is_starting": True,
+        "specialty_food": "Jizzax somsasi", "specialty_food_energy": 45, "specialty_food_price": 25_000,
+        "parcel_goods": "somsa, bug'doy, Zomin asali",
+        "greeting": "Jizzaxga keldingizmi? Somsa yemay ketish — qonunan taqiqlangan (hazil, lekin yeng!).",
+        "color": "#f59e0b", "sort_order": 3,
+    },
+    {
+        "code": "samarqand", "name": "Samarqand viloyati", "short_name": "Samarqand",
+        "center_city": "Samarqand", "pitak_name": "Samarqand “Registon” pitagi", "plate_code": "30",
+        "map_x": 61.0, "map_y": 63.0, "license_price": 800_000, "required_level": 2, "is_starting": False,
+        "specialty_food": "Samarqand noni", "specialty_food_energy": 35, "specialty_food_price": 15_000,
+        "parcel_goods": "Samarqand noni, quritilgan meva, ipak gilam",
+        "greeting": "Sayqali ro'yi zamin — Samarqand! Non olmay qaytsangiz, uyda kirgizishmaydi.",
+        "color": "#3b82f6", "sort_order": 4,
+    },
+    {
+        "code": "navoiy", "name": "Navoiy viloyati", "short_name": "Navoiy",
+        "center_city": "Navoiy", "pitak_name": "Navoiy avtovokzali", "plate_code": "85",
+        "map_x": 49.0, "map_y": 50.0, "license_price": 1_500_000, "required_level": 3, "is_starting": False,
+        "specialty_food": "Nurota qo'zi go'shti", "specialty_food_energy": 45, "specialty_food_price": 40_000,
+        "parcel_goods": "qorako'l teri, marmar buyumlar, cho'l asali",
+        "greeting": "Navoiy — sanoat va she'riyat shahri. Konditsioner ishlayaptimi? Cho'l kutyapti!",
+        "color": "#a855f7", "sort_order": 5,
+    },
+    {
+        "code": "buxoro", "name": "Buxoro viloyati", "short_name": "Buxoro",
+        "center_city": "Buxoro", "pitak_name": "Buxoro “Labi hovuz” pitagi", "plate_code": "80",
+        "map_x": 44.0, "map_y": 62.0, "license_price": 2_000_000, "required_level": 4, "is_starting": False,
+        "specialty_food": "Buxoro oshi", "specialty_food_energy": 50, "specialty_food_price": 35_000,
+        "parcel_goods": "zardo'zi do'ppi, mis buyumlar, anor",
+        "greeting": "Buxoroi sharif! Bu yerda har bir g'isht sizdan kattaroq tarixga ega.",
+        "color": "#eab308", "sort_order": 6,
+    },
+    {
+        "code": "qashqadaryo", "name": "Qashqadaryo viloyati", "short_name": "Qashqadaryo",
+        "center_city": "Qarshi", "pitak_name": "Qarshi avtovokzali", "plate_code": "70",
+        "map_x": 57.0, "map_y": 73.0, "license_price": 1_800_000, "required_level": 3, "is_starting": False,
+        "specialty_food": "Qashqadaryo tandir go'shti", "specialty_food_energy": 50, "specialty_food_price": 45_000,
+        "parcel_goods": "gilam, qovun, Kitob limoni",
+        "greeting": "Qashqadaryoga xush kelibsiz! Yo'llar keng, odamlar undan ham kengfe'l.",
+        "color": "#ef4444", "sort_order": 7,
+    },
+    {
+        "code": "surxondaryo", "name": "Surxondaryo viloyati", "short_name": "Surxondaryo",
+        "center_city": "Termiz", "pitak_name": "Termiz avtovokzali", "plate_code": "75",
+        "map_x": 65.0, "map_y": 89.0, "license_price": 2_800_000, "required_level": 5, "is_starting": False,
+        "specialty_food": "Surxon tandir kabobi", "specialty_food_energy": 45, "specialty_food_price": 40_000,
+        "parcel_goods": "limon, xurmo, erta pishgan sabzavot",
+        "greeting": "Quyoshli Surxon! Bu yerda yoz erta keladi, limon esa hamma yerdan shirin.",
+        "color": "#f97316", "sort_order": 8,
+    },
+    {
+        "code": "xorazm", "name": "Xorazm viloyati", "short_name": "Xorazm",
+        "center_city": "Urganch", "pitak_name": "Urganch avtovokzali", "plate_code": "90",
+        "map_x": 24.0, "map_y": 47.0, "license_price": 4_000_000, "required_level": 6, "is_starting": False,
+        "specialty_food": "Xorazm shivit oshi", "specialty_food_energy": 45, "specialty_food_price": 35_000,
+        "parcel_goods": "Xorazm qovuni, tuxumbarak, sopol buyumlar",
+        "greeting": "Xorazmga yetib keldingiz! Qovun hidi kelyaptimi? Demak, to'g'ri joydasiz.",
+        "color": "#06b6d4", "sort_order": 9,
+    },
+    {
+        "code": "qoraqalpogiston", "name": "Qoraqalpog'iston Respublikasi", "short_name": "Qoraqalpog'iston",
+        "center_city": "Nukus", "pitak_name": "Nukus avtovokzali", "plate_code": "95",
+        "map_x": 17.0, "map_y": 34.0, "license_price": 4_500_000, "required_level": 7, "is_starting": False,
+        "specialty_food": "Qoraqalpoqcha beshbarmoq", "specialty_food_energy": 55, "specialty_food_price": 40_000,
+        "parcel_goods": "baliq, Orolbo'yi tuzi, qo'lda to'qilgan jun buyumlar",
+        "greeting": "Nukusga xush kelibsiz! Ustyurt shamoli sizga “Yo'lingiz ochiq bo'lsin!” deydi.",
+        "color": "#14b8a6", "sort_order": 10,
+    },
+    {
+        "code": "fargona", "name": "Farg'ona viloyati", "short_name": "Farg'ona",
+        "center_city": "Farg'ona", "pitak_name": "Farg'ona avtovokzali", "plate_code": "40",
+        "map_x": 88.0, "map_y": 52.0, "license_price": 1_200_000, "required_level": 2, "is_starting": False,
+        "specialty_food": "Farg'ona palovi", "specialty_food_energy": 50, "specialty_food_price": 35_000,
+        "parcel_goods": "atlas-adras, o'rik, olma",
+        "greeting": "Vodiyga xush kelibsiz! Qamchiqdan omon o'tdingizmi? Endi palov — majburiy dastur.",
+        "color": "#84cc16", "sort_order": 11,
+    },
+    {
+        "code": "andijon", "name": "Andijon viloyati", "short_name": "Andijon",
+        "center_city": "Andijon", "pitak_name": "Andijon avtovokzali", "plate_code": "60",
+        "map_x": 95.0, "map_y": 47.0, "license_price": 1_400_000, "required_level": 3, "is_starting": False,
+        "specialty_food": "Andijon mastavasi", "specialty_food_energy": 40, "specialty_food_price": 25_000,
+        "parcel_goods": "Asaka ehtiyot qismlari, gilos, non",
+        "greeting": "Andijonga keldingiz! Bu yerda gap ham, osh ham, hazil ham — hammasi tez.",
+        "color": "#10b981", "sort_order": 12,
+    },
+    {
+        "code": "namangan", "name": "Namangan viloyati", "short_name": "Namangan",
+        "center_city": "Namangan", "pitak_name": "Namangan avtovokzali", "plate_code": "50",
+        "map_x": 86.0, "map_y": 43.0, "license_price": 1_200_000, "required_level": 2, "is_starting": False,
+        "specialty_food": "Chust noni bilan kabob", "specialty_food_energy": 45, "specialty_food_price": 35_000,
+        "parcel_goods": "Chust pichoqlari, gul ko'chatlari, olma",
+        "greeting": "Namangan — gullar shahri! Gul olib keting, uyda kutib olishlari iliqroq bo'ladi.",
+        "color": "#ec4899", "sort_order": 13,
+    },
+]
+
+# ---------------------------------------------------------------------------
+# TA'LIMIY FAKTLAR (har bir hudud uchun)
+# ---------------------------------------------------------------------------
+REGION_FACTS: dict[str, list[dict]] = {
+    "toshkent": [
+        {"category": "tarix", "title": "Markaziy Osiyodagi birinchi metro",
+         "text": "Toshkent metrosi 1977-yil 6-noyabrda ochilgan va Markaziy Osiyodagi birinchi metro bo'lgan. "
+                 "Uning har bir bekati o'ziga xos me'moriy bezakka ega."},
+        {"category": "tarix", "title": "Choch va Binkat",
+         "text": "Qadimgi manbalarda Toshkent hududi Choch (Shosh), shahar esa Binkat deb atalgan. "
+                 "“Toshkent” nomi “tosh shahar” ma'nosini anglatadi."},
+    ],
+    "sirdaryo": [
+        {"category": "geografiya", "title": "Mirzacho'lning o'zlashtirilishi",
+         "text": "Sirdaryo viloyati hududining katta qismi Mirzacho'l (Och dala) bo'lib, XX asr o'rtalarida "
+                 "keng ko'lamli sug'orish tarmoqlari qurilib, dehqonchilik uchun o'zlashtirilgan."},
+        {"category": "geografiya", "title": "Sirdaryo daryosi",
+         "text": "Sirdaryo uzunligi 2212 km bo'lib, Markaziy Osiyodagi eng uzun daryolardan biri. "
+                 "U Norin va Qoradaryoning Farg'ona vodiysida qo'shilishidan hosil bo'ladi."},
+    ],
+    "jizzax": [
+        {"category": "geografiya", "title": "Zomin archazorlari",
+         "text": "Zomin qo'riqxonasi 1926-yilda tashkil etilgan. Uning tog'larida asrlar davomida o'sib kelayotgan "
+                 "archazorlar va toza tog' havosi sababli bu yer sog'lomlashtirish maskaniga aylangan."},
+        {"category": "tarix", "title": "Temur darvozasi",
+         "text": "Jizzax yaqinidagi tor tog' darasi qadimdan “Temur darvozasi” deb atalgan — "
+                 "bu yerdan Toshkentdan Samarqandga boruvchi qadimiy karvon yo'li o'tgan."},
+    ],
+    "samarqand": [
+        {"category": "obida", "title": "Registon maydoni",
+         "text": "Registon ansamblidagi eng qadimgi bino — Ulug'bek madrasasi 1417–1420-yillarda qurilgan. "
+                 "Keyinroq unga Sherdor va Tillakori madrasalari qo'shilgan."},
+        {"category": "tarix", "title": "Ulug'bek rasadxonasi",
+         "text": "Mirzo Ulug'bek XV asrda Samarqandda rasadxona qurdirgan. U yerda tuzilgan “Ziji Ko'ragoniy” "
+                 "jadvalida mingdan ortiq yulduzning o'rni aniq ko'rsatilgan."},
+    ],
+    "navoiy": [
+        {"category": "tarix", "title": "Yosh shahar",
+         "text": "Navoiy shahri 1958-yilda barpo etilgan va buyuk shoir hamda mutafakkir Alisher Navoiy nomi bilan atalgan."},
+        {"category": "obida", "title": "Sarmishsoy qoyatosh suratlari",
+         "text": "Navoiy viloyatidagi Sarmishsoy darasida bir necha ming yillik tarixga ega 4000 dan ortiq "
+                 "qoyatosh suratlari (petrogliflar) saqlanib qolgan."},
+    ],
+    "buxoro": [
+        {"category": "obida", "title": "Minorai Kalon",
+         "text": "Buxorodagi Minorai Kalon 1127-yilda qurilgan, balandligi qariyb 46 metr. "
+                 "Asrlar davomida u karvonlar uchun mayoq vazifasini o'tagan."},
+        {"category": "tarix", "title": "UNESCO merosi",
+         "text": "Buxoroning tarixiy markazi 1993-yilda UNESCO Butunjahon merosi ro'yxatiga kiritilgan. "
+                 "Ismoil Somoniy maqbarasi esa IX–X asrlarda qurilgan."},
+    ],
+    "qashqadaryo": [
+        {"category": "tarix", "title": "Amir Temur vatani",
+         "text": "Sohibqiron Amir Temur 1336-yilda Shahrisabz yaqinidagi Xo'ja Ilg'or qishlog'ida tug'ilgan. "
+                 "Shahrisabzdagi Oqsaroy qoldiqlari uning qudratidan darak beradi."},
+        {"category": "obida", "title": "Shahrisabz — UNESCO ro'yxatida",
+         "text": "Shahrisabzning tarixiy markazi 2000-yilda UNESCO Butunjahon merosi ro'yxatiga kiritilgan."},
+    ],
+    "surxondaryo": [
+        {"category": "geografiya", "title": "Eng baland cho'qqi",
+         "text": "O'zbekistonning eng baland nuqtasi — Hazrati Sulton cho'qqisi (4643 m) Hisor tizmasida, "
+                 "Surxondaryo viloyati chegarasida joylashgan."},
+        {"category": "obida", "title": "Qadimiy Termiz",
+         "text": "Termiz — O'zbekistonning eng janubiy shahri. Uning yaqinidagi Fayoztepa buddaviylik majmuasi "
+                 "milodiy I–III asrlarga oid."},
+    ],
+    "xorazm": [
+        {"category": "obida", "title": "Ichan qal'a",
+         "text": "Xivadagi Ichan qal'a 1990-yilda UNESCO ro'yxatiga kiritilgan — bu O'zbekistondan "
+                 "ro'yxatga olingan birinchi obyekt. Uni “ochiq osmon ostidagi muzey” deyishadi."},
+        {"category": "tarix", "title": "Al-Xorazmiy",
+         "text": "Buyuk olim Muhammad ibn Muso al-Xorazmiy algebra faniga asos solgan. "
+                 "“Algoritm” so'zi uning nomining lotincha talaffuzidan kelib chiqqan."},
+    ],
+    "qoraqalpogiston": [
+        {"category": "madaniyat", "title": "Savitskiy muzeyi",
+         "text": "Nukusdagi I. V. Savitskiy nomidagi Davlat san'at muzeyi rus avangardi asarlarining "
+                 "dunyodagi eng yirik to'plamlaridan birini saqlaydi."},
+        {"category": "geografiya", "title": "Orol dengizi",
+         "text": "Bir paytlar dunyodagi eng katta ko'llardan biri bo'lgan Orol dengizi XX asrning ikkinchi yarmidan "
+                 "boshlab keskin qisqargan. Uning qurigan tubida hozir Orolqum cho'li hosil bo'lgan."},
+    ],
+    "fargona": [
+        {"category": "madaniyat", "title": "Marg'ilon atlasi",
+         "text": "Marg'ilon asrlardan beri ipak, atlas va adras to'qish markazi. "
+                 "Bu yerdagi hunarmandlar ipakni hamon qo'lda, ota-bobolar usulida to'qishadi."},
+        {"category": "tarix", "title": "Farg'ona shahrining tug'ilishi",
+         "text": "Farg'ona shahriga 1876-yilda “Yangi Marg'ilon” nomi bilan asos solingan."},
+    ],
+    "andijon": [
+        {"category": "tarix", "title": "Boburning vatani",
+         "text": "Zahiriddin Muhammad Bobur 1483-yilda Andijonda tug'ilgan. "
+                 "Uning “Boburnoma” asari jahon adabiyotining nodir yodgorliklaridan biri."},
+        {"category": "iqtisod", "title": "Asaka avtozavodi",
+         "text": "Andijon viloyatining Asaka shahrida 1996-yilda O'zbekistondagi birinchi yirik yengil "
+                 "avtomobil zavodi ishga tushgan. Siz haydayotgan Nexia va Matizlarning vatani shu yer!"},
+    ],
+    "namangan": [
+        {"category": "madaniyat", "title": "Chust pichoqlari",
+         "text": "Namangan viloyatidagi Chust tumani qo'lda yasaladigan mashhur Chust pichoqlari va "
+                 "do'ppilari bilan butun mamlakatda tanilgan."},
+        {"category": "tarix", "title": "Axsikent",
+         "text": "Namangan viloyatida qadimgi Farg'ona poytaxtlaridan biri — Axsikent shahri xarobalari joylashgan."},
+    ],
+}
+
+# ---------------------------------------------------------------------------
+# MARSHRUTLAR
+# ---------------------------------------------------------------------------
+_DESERT = {"ochiq": 55, "jazirama": 35, "chang": 10}
+_PASS = {"ochiq": 40, "qor": 30, "muzlama": 20, "tuman": 10}
+_PLAIN = {"ochiq": 75, "yomgir": 15, "tuman": 10}
+_MOUNTAIN = {"ochiq": 60, "yomgir": 20, "tuman": 10, "qor": 10}
+
+# (from, to, km, yo'l haqi/o'rin, trassa, yo'l turi, ob-havo havzasi, harorat, qiyinlik, radar, YPX, qo'shimcha)
+ROUTES: list[dict] = [
+    # --- Toshkentdan ---
+    dict(src="toshkent", dst="sirdaryo", km=120, fare=60_000, highway="M39", road="oddiy", pool=_PLAIN,
+         temp=28, difficulty=1, radars=2, ypx=1,
+         desc="Qisqa va oson reys — yangi haydovchilar uchun ideal. Chinoz ko'prigidan so'ng Mirzacho'l boshlanadi."),
+    dict(src="toshkent", dst="jizzax", km=200, fare=100_000, highway="M39", road="oddiy", pool=_PLAIN,
+         temp=30, difficulty=2, radars=3, ypx=2,
+         desc="M39 trassasi bo'ylab Sirdaryo orqali Jizzaxgacha. Yo'lda somsa hidi sezilsa — yetib keldingiz."),
+    dict(src="toshkent", dst="samarqand", km=300, fare=150_000, highway="M39", road="oddiy", pool=_PLAIN,
+         temp=30, difficulty=2, radars=4, ypx=2,
+         desc="Eng ommabop yo'nalish. Temur darvozasi darasidan o'tib, Zarafshon vodiysiga tushasiz."),
+    dict(src="toshkent", dst="navoiy", km=470, fare=210_000, highway="M37", road="chol", pool=_DESERT,
+         temp=42, difficulty=3, radars=5, ypx=3, ac=True,
+         desc="Samarqanddan keyin yo'l cho'lga kiradi. Konditsionersiz yo'lovchilar “sauna” deb shikoyat qiladi."),
+    dict(src="toshkent", dst="buxoro", km=570, fare=240_000, highway="M37", road="chol", pool=_DESERT,
+         temp=44, difficulty=3, radars=6, ypx=3, ac=True,
+         desc="Uzoq cho'l trassasi va ko'p radarlar. Tezlik chegarasiga rioya qiling, issiqda motorni qizdirmang."),
+    dict(src="toshkent", dst="qashqadaryo", km=520, fare=220_000, highway="A380", road="oddiy", pool=_PLAIN,
+         temp=36, difficulty=3, radars=5, ypx=3,
+         desc="Samarqand orqali Qarshiga. Yo'l yaxshi, lekin YPX postlari ko'p — hujjatlaringizni tayyorlab qo'ying."),
+    dict(src="toshkent", dst="surxondaryo", km=700, fare=300_000, highway="M39", road="tog", pool=_MOUNTAIN,
+         temp=38, difficulty=4, radars=6, ypx=4,
+         desc="Uzoq va tog'li yo'l: Guzar va Sherobod dovonlari, keskin burilishlar. Tormozingiz soz bo'lsin!",
+         mountain="Sherobod dovoni"),
+    dict(src="toshkent", dst="xorazm", km=1010, fare=400_000, highway="A380", road="chol", pool=_DESERT,
+         temp=45, difficulty=5, radars=8, ypx=5, ac=True,
+         desc="Qizilqum orqali eng uzun yo'nalishlardan biri. +45°C, zapravkalar kam — bakni to'ldirib chiqing!"),
+    dict(src="toshkent", dst="qoraqalpogiston", km=1160, fare=450_000, highway="A380", road="chol", pool=_DESERT,
+         temp=45, difficulty=5, radars=8, ypx=5, ac=True,
+         desc="Qizilqum va Amudaryo bo'ylab Nukusgacha. Faqat tajribali “trassa bo'rilari” uchun."),
+    dict(src="toshkent", dst="fargona", km=320, fare=150_000, highway="A373", road="dovon", pool=_PASS,
+         temp=5, difficulty=4, radars=4, ypx=3, winter=True, mountain="Qamchiq dovoni",
+         desc="Qamchiq dovoni (2268 m) orqali vodiyga. Qishki balonsiz chiqmang — muzlama hazil qilmaydi!"),
+    dict(src="toshkent", dst="andijon", km=370, fare=170_000, highway="A373", road="dovon", pool=_PASS,
+         temp=5, difficulty=4, radars=4, ypx=3, winter=True, mountain="Qamchiq dovoni",
+         desc="Qamchiq dovonidan o'tib, vodiyning eng sharqiy viloyatiga. Tunnel ichida tezlikni kamaytiring."),
+    dict(src="toshkent", dst="namangan", km=290, fare=130_000, highway="A373", road="dovon", pool=_PASS,
+         temp=5, difficulty=4, radars=3, ypx=2, winter=True, mountain="Qamchiq dovoni",
+         desc="Qamchiq dovoni va Pop orqali Namanganga. Dovonda tuman tushsa — tumanga qarshi chiroqlarni yoqing."),
+    # --- Jizzaxdan ---
+    dict(src="jizzax", dst="toshkent", km=200, fare=100_000, highway="M39", road="oddiy", pool=_PLAIN,
+         temp=30, difficulty=2, radars=3, ypx=2,
+         desc="Poytaxtga qaytish. Toshkent kirishida probka bo'lishi mumkin — yo'lovchilar sabrli bo'lsin."),
+    dict(src="jizzax", dst="sirdaryo", km=85, fare=45_000, highway="M39", road="oddiy", pool=_PLAIN,
+         temp=30, difficulty=1, radars=1, ypx=1,
+         desc="Eng qisqa yo'nalish: Jizzaxdan Gulistonga. Yangi boshlovchilar uchun mashq reysi."),
+    dict(src="jizzax", dst="samarqand", km=100, fare=55_000, highway="M39", road="oddiy", pool=_PLAIN,
+         temp=30, difficulty=1, radars=2, ypx=1,
+         desc="Temur darvozasi orqali qisqa reys. Samarqand noni bilan qaytishni unutmang."),
+    dict(src="jizzax", dst="navoiy", km=270, fare=130_000, highway="M37", road="chol", pool=_DESERT,
+         temp=42, difficulty=3, radars=4, ypx=2, ac=True,
+         desc="Samarqanddan o'tib cho'l trassasiga. Konditsioner — yo'lovchi reytingining kaliti."),
+    dict(src="jizzax", dst="buxoro", km=370, fare=170_000, highway="M37", road="chol", pool=_DESERT,
+         temp=44, difficulty=3, radars=5, ypx=3, ac=True,
+         desc="Jizzax — Samarqand — Navoiy — Buxoro. Cho'lda radarlar ko'p, sabr va suv olib oling."),
+    dict(src="jizzax", dst="qashqadaryo", km=330, fare=150_000, highway="A380", road="oddiy", pool=_PLAIN,
+         temp=36, difficulty=2, radars=4, ypx=2,
+         desc="Samarqand va Kitob orqali Qarshiga. Kitob limonlarini pochta sifatida olsangiz — qo'shimcha daromad."),
+    dict(src="jizzax", dst="surxondaryo", km=500, fare=230_000, highway="M39", road="tog", pool=_MOUNTAIN,
+         temp=38, difficulty=4, radars=5, ypx=3, mountain="Sherobod dovoni",
+         desc="Janubga uzoq yo'l. Tog'li burilishlarda quvib o'tish xavfli — sabr qiling."),
+    # --- Viloyatlararo bog'lovchi yo'nalishlar ---
+    dict(src="samarqand", dst="buxoro", km=270, fare=130_000, highway="M37", road="chol", pool=_DESERT,
+         temp=42, difficulty=3, radars=4, ypx=2, ac=True,
+         desc="Ikki qadimiy shahar o'rtasidagi tarixiy Buyuk Ipak yo'li."),
+    dict(src="buxoro", dst="xorazm", km=450, fare=200_000, highway="A380", road="chol", pool=_DESERT,
+         temp=45, difficulty=4, radars=5, ypx=3, ac=True,
+         desc="Qizilqum cho'li qoq o'rtasidan. Yo'l bo'yida zapravka kam — ehtiyot bo'ling."),
+    dict(src="xorazm", dst="qoraqalpogiston", km=160, fare=70_000, highway="A380", road="oddiy", pool=_PLAIN,
+         temp=35, difficulty=2, radars=2, ypx=1,
+         desc="Urganchdan Nukusga — Amudaryo bo'ylab qisqa reys."),
+    dict(src="fargona", dst="andijon", km=75, fare=40_000, highway="A373", road="oddiy", pool=_PLAIN,
+         temp=28, difficulty=1, radars=2, ypx=1,
+         desc="Vodiy ichidagi qisqa va gavjum reys."),
+    dict(src="fargona", dst="namangan", km=100, fare=50_000, highway="A373", road="oddiy", pool=_PLAIN,
+         temp=28, difficulty=1, radars=2, ypx=1,
+         desc="Vodiy ichida: Farg'onadan Namanganga. Yo'l bo'yida meva rastalari ko'p."),
+    dict(src="samarqand", dst="qashqadaryo", km=160, fare=80_000, highway="A380", road="tog", pool=_MOUNTAIN,
+         temp=32, difficulty=3, radars=2, ypx=1, mountain="Taxtaqoracha dovoni",
+         desc="Taxtaqoracha dovoni orqali Shahrisabzga — eng go'zal, ammo eng burilishli yo'l."),
+]
+
+# ---------------------------------------------------------------------------
+# MASHINALAR
+# ---------------------------------------------------------------------------
+CARS: list[dict] = [
+    dict(slug="matiz", name="Matiz", brand="Daewoo", category="ekonom", fuel_type="propan",
+         max_speed=145, acceleration=16.0, handling=0.80, braking=0.65, durability=0.55,
+         seats=3, trunk_volume=155, max_parcel_kg=40, fuel_capacity=42, fuel_consumption=9.0,
+         price=4_000_000, fare_multiplier=0.9, daily_rent_income=150_000, maintenance_cost=60_000,
+         sprite_key="matiz", default_color="#f8fafc", width_px=30, length_px=54,
+         is_starter=True, sort_order=1,
+         description="Kichkina, lekin jasur! Har qanday tor ko'chadan sig'adi. “Matizda 4 kishi? Aka, siqilamiz-da!”"),
+    dict(slug="nexia1", name="Nexia 1", brand="Daewoo", category="ekonom", fuel_type="metan",
+         max_speed=165, acceleration=13.5, handling=0.70, braking=0.60, durability=0.75,
+         seats=4, trunk_volume=530, max_parcel_kg=70, fuel_capacity=16, fuel_consumption=8.0,
+         price=5_000_000, fare_multiplier=1.0, daily_rent_income=200_000, maintenance_cost=70_000,
+         sprite_key="nexia1", default_color="#e5e7eb", width_px=34, length_px=64,
+         is_starter=True, sort_order=2,
+         description="Pitakning afsonasi. Metanda yuradi, bagaji katta, ustalar ehtiyot qismini ko'r ko'zi bilan topadi."),
+    dict(slug="damas", name="Damas", brand="Chevrolet", category="yuk", fuel_type="metan",
+         max_speed=115, acceleration=25.0, handling=0.55, braking=0.55, durability=0.70,
+         seats=6, trunk_volume=300, max_parcel_kg=250, fuel_capacity=12, fuel_consumption=9.0,
+         price=7_500_000, fare_multiplier=0.85, daily_rent_income=260_000, maintenance_cost=65_000,
+         sprite_key="damas", default_color="#f1f5f9", width_px=34, length_px=58, required_level=2, sort_order=3,
+         description="Ko'p o'rin, ko'p pochta! Sekin, lekin qovun-tarvuz tashishda raqobatchisi yo'q."),
+    dict(slug="nexia2", name="Nexia 2", brand="Chevrolet", category="ekonom", fuel_type="metan",
+         max_speed=170, acceleration=12.5, handling=0.72, braking=0.65, durability=0.78,
+         seats=4, trunk_volume=530, max_parcel_kg=75, fuel_capacity=16, fuel_consumption=7.8,
+         price=9_000_000, fare_multiplier=1.0, daily_rent_income=260_000, maintenance_cost=75_000,
+         sprite_key="nexia2", default_color="#cbd5e1", width_px=34, length_px=64, required_level=2, sort_order=4,
+         description="Nexia 1 ning yangilangan ukasi: ishonchli, tejamkor va hamma joyda ustasi bor."),
+    dict(slug="nexia3", name="Nexia 3", brand="Chevrolet", category="komfort", fuel_type="benzin",
+         max_speed=180, acceleration=11.5, handling=0.75, braking=0.72, durability=0.80,
+         seats=4, trunk_volume=400, max_parcel_kg=70, fuel_capacity=44, fuel_consumption=7.0,
+         price=14_000_000, fare_multiplier=1.05, daily_rent_income=330_000, maintenance_cost=90_000,
+         sprite_key="nexia3", default_color="#ffffff", width_px=34, length_px=66, required_level=3, sort_order=5,
+         description="Zamonaviy dizayn, konditsioner a'lo. Yo'lovchilar “zo'r mashina ekan” deb qo'yishadi."),
+    dict(slug="cobalt", name="Cobalt", brand="Chevrolet", category="komfort", fuel_type="metan",
+         max_speed=175, acceleration=11.7, handling=0.74, braking=0.72, durability=0.85,
+         seats=4, trunk_volume=545, max_parcel_kg=90, fuel_capacity=18, fuel_consumption=7.5,
+         price=16_000_000, fare_multiplier=1.1, daily_rent_income=380_000, maintenance_cost=90_000,
+         sprite_key="cobalt", default_color="#f8fafc", width_px=35, length_px=68, required_level=3, sort_order=6,
+         description="Viloyatlararo taksining “oltin standarti”: eng katta bagaj, metan tejamkorligi."),
+    dict(slug="gentra", name="Gentra (Lacetti)", brand="Chevrolet", category="komfort", fuel_type="benzin",
+         max_speed=187, acceleration=10.5, handling=0.80, braking=0.78, durability=0.82,
+         seats=4, trunk_volume=405, max_parcel_kg=80, fuel_capacity=60, fuel_consumption=8.0,
+         price=19_000_000, fare_multiplier=1.15, daily_rent_income=430_000, maintenance_cost=100_000,
+         sprite_key="gentra", default_color="#111827", width_px=35, length_px=68, required_level=4, sort_order=7,
+         description="Tez, yumshoq va ko'rkam. Qora Gentra — har bir pitakdagi “boss”ning orzusi."),
+    dict(slug="tracker", name="Tracker", brand="Chevrolet", category="komfort", fuel_type="benzin",
+         max_speed=190, acceleration=9.5, handling=0.78, braking=0.80, durability=0.85,
+         seats=4, trunk_volume=393, max_parcel_kg=90, fuel_capacity=48, fuel_consumption=6.8,
+         price=28_000_000, fare_multiplier=1.3, daily_rent_income=560_000, maintenance_cost=130_000,
+         sprite_key="tracker", default_color="#dc2626", width_px=36, length_px=66, required_level=5, sort_order=8,
+         description="Baland krossover — dovonda ham, cho'lda ham o'zini yo'qotmaydi."),
+    dict(slug="malibu2", name="Malibu 2", brand="Chevrolet", category="biznes", fuel_type="benzin",
+         max_speed=210, acceleration=8.0, handling=0.85, braking=0.85, durability=0.88,
+         seats=4, trunk_volume=500, max_parcel_kg=100, fuel_capacity=59, fuel_consumption=8.5,
+         price=45_000_000, fare_multiplier=1.6, daily_rent_income=850_000, maintenance_cost=180_000,
+         sprite_key="malibu2", default_color="#1e293b", width_px=37, length_px=74, required_level=6, sort_order=9,
+         description="Biznes klass. Mijozlar “Aka, Malibuda borsak, kechikkanimiz ham bilinmaydi” deyishadi."),
+    dict(slug="captiva", name="Captiva", brand="Chevrolet", category="biznes", fuel_type="benzin",
+         max_speed=200, acceleration=9.0, handling=0.76, braking=0.82, durability=0.90,
+         seats=6, trunk_volume=465, max_parcel_kg=150, fuel_capacity=65, fuel_consumption=9.5,
+         price=55_000_000, fare_multiplier=1.5, daily_rent_income=950_000, maintenance_cost=200_000,
+         sprite_key="captiva", default_color="#f8fafc", width_px=38, length_px=74, required_level=7, sort_order=10,
+         description="7 o'rindiqli SUV: katta oila, ko'p yuk, uzoq yo'l — hammasiga tayyor."),
+    dict(slug="byd_han", name="BYD Han EV", brand="BYD", category="vip", fuel_type="elektr",
+         max_speed=185, acceleration=3.9, handling=0.88, braking=0.90, durability=0.90,
+         seats=4, trunk_volume=410, max_parcel_kg=80, fuel_capacity=85, fuel_consumption=17.0,
+         price=80_000_000, fare_multiplier=2.0, daily_rent_income=1_300_000, maintenance_cost=60_000,
+         sprite_key="byd_han", default_color="#0f172a", width_px=37, length_px=76, required_level=8,
+         vip_only=True, sort_order=11,
+         description="VIP tarif uchun elektromobil: jim, tez va benzinsiz. Faqat zaryad stansiyasini rejalashtiring!"),
+    dict(slug="malibu_gold", name="Malibu 2 “Oltin”", brand="Chevrolet", category="vip", fuel_type="benzin",
+         max_speed=220, acceleration=7.5, handling=0.88, braking=0.88, durability=0.92,
+         seats=4, trunk_volume=500, max_parcel_kg=100, fuel_capacity=59, fuel_consumption=8.5,
+         price=0, diamond_price=900, fare_multiplier=2.2, daily_rent_income=1_500_000, maintenance_cost=180_000,
+         sprite_key="malibu_gold", default_color="#d4a017", width_px=37, length_px=74, required_level=1,
+         is_exclusive=True, sort_order=12,
+         description="Eksklyuziv oltin rangli Malibu. Pitakda paydo bo'lsangiz, hamma telefonini chiqaradi."),
+]
+
+# ---------------------------------------------------------------------------
+# YHQ SAVOLLARI (O'zbekiston Respublikasi Yo'l harakati qoidalari asosida)
+# ---------------------------------------------------------------------------
+QUESTIONS: list[dict] = [
+    dict(category="tezlik", difficulty=1,
+         text="Aholi punktlarida yengil avtomobilning ruxsat etilgan eng yuqori tezligi qancha?",
+         options=["60 km/soat", "70 km/soat", "80 km/soat", "90 km/soat"], correct_index=1,
+         explanation="Aholi punktlarida barcha transport vositalari uchun ruxsat etilgan eng yuqori tezlik — 70 km/soat."),
+    dict(category="tezlik", difficulty=1,
+         text="Aholi punktlaridan tashqaridagi yo'llarda yengil avtomobilning ruxsat etilgan eng yuqori tezligi qancha?",
+         options=["90 km/soat", "100 km/soat", "110 km/soat", "130 km/soat"], correct_index=1,
+         explanation="Aholi punktlaridan tashqarida yengil avtomobillar uchun eng yuqori tezlik — 100 km/soat "
+                     "(agar belgilar bilan boshqacha ko'rsatilmagan bo'lsa)."),
+    dict(category="tezlik", difficulty=2,
+         text="Turar-joy hududida (hovlilar orasida) harakatlanish tezligi qanchadan oshmasligi kerak?",
+         options=["10 km/soat", "20 km/soat", "40 km/soat", "60 km/soat"], correct_index=1,
+         explanation="Turar-joy hududlarida tezlik 20 km/soatdan oshmasligi kerak, piyodalar esa ustunlikka ega."),
+    dict(category="xavfsizlik", difficulty=1,
+         text="Avariya to'xtash belgisi aholi punktida transport vositasidan qancha masofada qo'yilishi kerak?",
+         options=["Kamida 5 m", "Kamida 15 m", "Kamida 30 m", "Kamida 50 m"], correct_index=1,
+         explanation="Avariya to'xtash belgisi aholi punktlarida kamida 15 m, aholi punktlaridan tashqarida "
+                     "kamida 30 m masofada qo'yiladi."),
+    dict(category="xavfsizlik", difficulty=1,
+         text="Aholi punktidan tashqarida avariya to'xtash belgisi qancha masofada qo'yiladi?",
+         options=["Kamida 15 m", "Kamida 20 m", "Kamida 30 m", "Kamida 100 m"], correct_index=2,
+         explanation="Aholi punktlaridan tashqarida avariya to'xtash belgisi transport vositasidan kamida 30 m masofada qo'yiladi."),
+    dict(category="chorraha", difficulty=1,
+         text="Svetoforning qizil signali nimani bildiradi?",
+         options=["Ehtiyotkorlik bilan harakatlanish mumkin", "Harakatlanish taqiqlanadi",
+                  "Faqat o'ngga burilish mumkin", "Signal tez orada almashadi"], correct_index=1,
+         explanation="Qizil signal, shu jumladan miltillovchi qizil signal, harakatlanishni taqiqlaydi."),
+    dict(category="chorraha", difficulty=2,
+         text="Svetoforning sariq miltillovchi signali nimani bildiradi?",
+         options=["Harakat taqiqlanadi", "Svetofor tez orada yonadi",
+                  "Harakatlanishga ruxsat beriladi va tartibga solinmagan chorraha borligini bildiradi",
+                  "Faqat tramvayga ruxsat"], correct_index=2,
+         explanation="Sariq miltillovchi signal harakatga ruxsat beradi va tartibga solinmagan chorraha yoki "
+                     "piyodalar o'tish joyi borligi haqida ogohlantiradi."),
+    dict(category="chorraha", difficulty=2,
+         text="Svetoforning yashil miltillovchi signali nimani bildiradi?",
+         options=["Harakat taqiqlangan", "Signal vaqti tugayotgani va tez orada taqiqlovchi signal yonishini",
+                  "Faqat piyodalarga ruxsat", "Svetofor nosozligini"], correct_index=1,
+         explanation="Yashil miltillovchi signal ruxsat beradi, lekin uning vaqti tugayotganini va tez orada "
+                     "taqiqlovchi signal yonishini bildiradi."),
+    dict(category="chorraha", difficulty=2,
+         text="Teng ahamiyatli yo'llar chorrahasida (belgi va svetofor yo'q) qaysi transportga yo'l berish kerak?",
+         options=["Chap tomondan yaqinlashayotganga", "O'ng tomondan yaqinlashayotganga",
+                  "Tezroq harakatlanayotganga", "Kattaroq transportga"], correct_index=1,
+         explanation="Teng ahamiyatli yo'llar chorrahasida haydovchi o'ng tomondan yaqinlashayotgan "
+                     "transport vositalariga yo'l berishi shart (tramvaydan tashqari)."),
+    dict(category="belgilar", difficulty=1,
+         text="Uchi pastga qaragan oq-qizil uchburchak belgi nimani anglatadi?",
+         options=["Asosiy yo'l", "Yo'l bering", "Xavfli burilish", "To'xtash taqiqlangan"], correct_index=1,
+         explanation="“Yo'l bering” belgisi kesib o'tilayotgan yo'ldagi transport vositalariga yo'l berish shartligini bildiradi."),
+    dict(category="belgilar", difficulty=1,
+         text="“STOP” (to'xtamasdan harakatlanish taqiqlanadi) belgisi oldida haydovchi nima qilishi kerak?",
+         options=["Sekinlashib o'tib ketish", "To'xtash chizig'i oldida, u bo'lmasa — belgi oldida to'xtash",
+                  "Signal chalib o'tish", "Faqat kechasi to'xtash"], correct_index=1,
+         explanation="“STOP” belgisi oldida to'xtash majburiy — to'xtash chizig'i oldida, u bo'lmasa belgi oldida."),
+    dict(category="belgilar", difficulty=2,
+         text="Qizil hoshiyali va qizil “X” chiziqli ko'k doira shaklidagi belgi nimani bildiradi?",
+         options=["To'xtab turish taqiqlangan", "To'xtash taqiqlangan", "Kirish taqiqlangan", "Burilish taqiqlangan"],
+         correct_index=1,
+         explanation="Bu “To'xtash taqiqlangan” belgisi. Bitta qiya chiziqli varianti esa “To'xtab turish taqiqlangan” degani."),
+    dict(category="piyodalar", difficulty=1,
+         text="Tartibga solinmagan piyodalar o'tish joyida piyoda yo'lni kesib o'tayotgan bo'lsa, haydovchi nima qilishi kerak?",
+         options=["Signal chalib o'tib ketish", "Piyodaga yo'l berish uchun tezlikni kamaytirish yoki to'xtash",
+                  "Tezlikni oshirib o'tib olish", "Piyodani aylanib o'tish"], correct_index=1,
+         explanation="Haydovchi tartibga solinmagan piyodalar o'tish joyida yo'lni kesib o'tayotgan piyodalarga yo'l berishi shart."),
+    dict(category="quvib_otish", difficulty=2,
+         text="Quyidagi joylardan qaysi birida quvib o'tish taqiqlanadi?",
+         options=["To'g'ri, keng trassada", "Temir yo'l kesishmasida",
+                  "Ko'p qatorli yo'lning chap qatorida", "Aholi punktidan tashqarida"], correct_index=1,
+         explanation="Temir yo'l kesishmalarida va ularga yaqin masofada, piyodalar o'tish joylarida, "
+                     "chorrahalarda (ayrim hollardan tashqari) quvib o'tish taqiqlanadi."),
+    dict(category="quvib_otish", difficulty=1,
+         text="Quvib o'tishni boshlashdan oldin haydovchi birinchi navbatda nima qilishi kerak?",
+         options=["Uzun chiroqni yoqish", "Quvib o'tish xavfsizligiga ishonch hosil qilib, chap burilish ko'rsatkichini yoqish",
+                  "Signal chalish", "Tezlikni keskin oshirish"], correct_index=1,
+         explanation="Quvib o'tishdan oldin qarama-qarshi qator bo'shligiga, orqadagilar sizni quvib o'tmayotganiga "
+                     "ishonch hosil qilib, chap burilish ko'rsatkichini yoqish kerak."),
+    dict(category="xavfsizlik", difficulty=1,
+         text="Xavfsizlik kamari bilan jihozlangan avtomobilda kim kamar taqishi shart?",
+         options=["Faqat haydovchi", "Faqat oldingi o'rindiqdagilar",
+                  "Haydovchi va barcha yo'lovchilar", "Faqat trassada yurganda"], correct_index=2,
+         explanation="Xavfsizlik kamari bilan jihozlangan transport vositasida haydovchi ham, yo'lovchilar ham kamar taqishi shart."),
+    dict(category="xavfsizlik", difficulty=2,
+         text="12 yoshga to'lmagan bolalarni avtomobilning oldingi o'rindig'ida tashish mumkinmi?",
+         options=["Ha, istalgan holatda", "Faqat bolalar uchun maxsus ushlab turuvchi moslama bilan",
+                  "Faqat kunduzi", "Faqat ota-onasi rozi bo'lsa"], correct_index=1,
+         explanation="12 yoshga to'lmagan bolalarni oldingi o'rindiqda faqat maxsus bolalar ushlab turuvchi "
+                     "moslamasidan foydalangan holda tashish mumkin."),
+    dict(category="xavfsizlik", difficulty=1,
+         text="Harakatlanish paytida qo'lda ushlab telefonda gaplashish mumkinmi?",
+         options=["Ha, qisqa gaplashsa bo'ladi", "Yo'q, faqat qo'lni band qilmaydigan (garnitura) qurilma bilan mumkin",
+                  "Ha, faqat trassada", "Ha, tezlik 40 km/soatdan past bo'lsa"], correct_index=1,
+         explanation="Haydovchiga harakatlanish paytida telefonni qo'lda ushlab foydalanish taqiqlanadi."),
+    dict(category="xavfsizlik", difficulty=1,
+         text="Ko'k yaltiroq chiroq va maxsus tovush signali yoqilgan transport yaqinlashsa, haydovchi nima qilishi kerak?",
+         options=["Tezlikni oshirib qochish", "Unga yo'l berish",
+                  "Hech narsa qilmaslik", "Faqat signal chalish"], correct_index=1,
+         explanation="Ko'k yaltiroq chiroq va maxsus tovush signali yoqilgan transport vositasiga yo'l berish majburiy."),
+    dict(category="xavfsizlik", difficulty=1,
+         text="Mast holda transport vositasini boshqarish haqida qaysi javob to'g'ri?",
+         options=["Ozgina ichsa mumkin", "Qat'iyan taqiqlanadi", "Faqat kechasi taqiqlanadi", "Trassada mumkin"],
+         correct_index=1,
+         explanation="Alkogol, giyohvandlik yoki boshqa mastlik holatida transport vositasini boshqarish qat'iyan taqiqlanadi."),
+    dict(category="xavfsizlik", difficulty=2,
+         text="Yo'l-transport hodisasi sodir bo'lganda haydovchining birinchi harakati qanday bo'lishi kerak?",
+         options=["Voqea joyidan tezda ketish", "Darhol to'xtash, avariya yorug'lik signalizatsiyasini yoqish va avariya to'xtash belgisini qo'yish",
+                  "Mashinani darhol yo'l chetiga surish", "Faqat do'stiga qo'ng'iroq qilish"], correct_index=1,
+         explanation="YTH sodir bo'lganda haydovchi darhol to'xtashi, avariya signalizatsiyasini yoqishi va "
+                     "avariya to'xtash belgisini qo'yishi, jabrlanganlarga yordam ko'rsatishi shart."),
+    dict(category="xavfsizlik", difficulty=2,
+         text="Tuman tufayli ko'rinish yomonlashganda qaysi chiroqlardan foydalanish kerak?",
+         options=["Faqat gabarit chiroqlari", "Yaqinni yorituvchi chiroqlar yoki tumanga qarshi chiroqlar",
+                  "Faqat uzoqni yorituvchi chiroqlar", "Hech qanday chiroq kerak emas"], correct_index=1,
+         explanation="Ko'rinish yetarli bo'lmaganda yaqinni yorituvchi yoki tumanga qarshi chiroqlar yoqiladi. "
+                     "Uzoq chiroq tumanda yorug'likni qaytarib, ko'rinishni yomonlashtiradi."),
+    dict(category="xavfsizlik", difficulty=2,
+         text="Muzlagan yo'lda (muzlama) tormozlash masofasi qanday o'zgaradi?",
+         options=["O'zgarmaydi", "Qisqaradi", "Bir necha barobar uzayadi", "Faqat yuk mashinalarida o'zgaradi"],
+         correct_index=2,
+         explanation="Muzlagan yo'lda shinalarning ilashishi keskin kamayadi va tormozlash masofasi bir necha barobar uzayadi. "
+                     "Shuning uchun tezlikni oldindan kamaytirish va keskin tormozlamaslik kerak."),
+    dict(category="texnik_holat", difficulty=2,
+         text="Yengil avtomobil shinasi protektorining qoldiq balandligi kamida qancha bo'lishi kerak?",
+         options=["0,5 mm", "1 mm", "1,6 mm", "4 mm"], correct_index=2,
+         explanation="Yengil avtomobillar uchun shina protektorining qoldiq balandligi 1,6 mm dan kam bo'lmasligi kerak."),
+    dict(category="texnik_holat", difficulty=1,
+         text="Ishchi tormoz tizimi nosoz bo'lsa, transport vositasidan foydalanish mumkinmi?",
+         options=["Ha, ehtiyot bo'lib", "Yo'q, harakatlanish taqiqlanadi",
+                  "Ha, faqat shahar ichida", "Ha, tezlik 30 km/soatdan past bo'lsa"], correct_index=1,
+         explanation="Ishchi tormoz tizimi nosoz bo'lganda transport vositasidan foydalanish taqiqlanadi."),
+    dict(category="texnik_holat", difficulty=2,
+         text="Egiluvchan bog'lovchi bilan shatakka olishda transport vositalari orasidagi masofa qancha bo'lishi kerak?",
+         options=["1–2 m", "4–6 m", "8–10 m", "15 m dan ko'p"], correct_index=1,
+         explanation="Egiluvchan bog'lovchi bilan shatakka olishda masofa 4–6 m bo'lishi kerak."),
+    dict(category="umumiy", difficulty=1,
+         text="Yo'lovchilarni avtomobildan qaysi tomondan tushirish xavfsizroq va qoidaga mos?",
+         options=["Harakat qismi tomonidan", "Yo'lning chetki tomonidan (trotuar yoki yo'l yoqasi)",
+                  "Istalgan tomondan", "Faqat orqa eshikdan"], correct_index=1,
+         explanation="Yo'lovchilarni tushirish va chiqarish trotuar yoki yo'l yoqasi tomonidan amalga oshiriladi."),
+    dict(category="umumiy", difficulty=1,
+         text="Ikkinchi darajali yo'ldan asosiy yo'lga chiqayotgan haydovchi kimga yo'l berishi kerak?",
+         options=["Hech kimga", "Asosiy yo'lda harakatlanayotgan transport vositalariga",
+                  "Faqat avtobuslarga", "Faqat o'ngdagi mashinaga"], correct_index=1,
+         explanation="Ikkinchi darajali yo'ldagi haydovchi asosiy yo'lda harakatlanayotgan transport vositalariga yo'l berishi shart."),
+    dict(category="birinchi_yordam", difficulty=2,
+         text="Arterial qon ketishida (qon otilib chiqsa) birinchi yordam sifatida nima qilinadi?",
+         options=["Yarani suv bilan yuvish", "Yaradan yuqoriroqqa jgut qo'yish va qo'yilgan vaqtni yozib qo'yish",
+                  "Hech narsa qilmaslik", "Yaraga yod quyish"], correct_index=1,
+         explanation="Arterial qon ketishda yaradan yuqoriroqqa jgut qo'yiladi va qo'yilgan vaqt yozib qo'yiladi, "
+                     "so'ng darhol tez yordam chaqiriladi."),
+    dict(category="xavfsizlik", difficulty=1,
+         text="Avariya yorug'lik signalizatsiyasi qaysi holatda yoqilishi shart?",
+         options=["Do'stni ko'rganda salomlashish uchun", "Yo'l-transport hodisasi sodir bo'lganda va majburiy to'xtaganda",
+                  "Har doim kechasi", "Yomg'ir yog'ganda"], correct_index=1,
+         explanation="Avariya signalizatsiyasi YTH sodir bo'lganda, taqiqlangan joyda majburiy to'xtaganda, "
+                     "chiroqlar ko'zni qamashtirganda va shatakka olinganda yoqiladi."),
+]
+
+# ---------------------------------------------------------------------------
+# REKLAMA BILBORDLARI (namunaviy, o'yin ichidagi uydirma brendlar)
+# ---------------------------------------------------------------------------
+BILLBOARDS: list[dict] = [
+    dict(title="Yo'l Bank — lizing 0% boshlang'ich to'lov!", text="Orzuyingizdagi Malibu — bugun!",
+         advertiser="Yo'l Bank (o'yin ichidagi bank)", bg_color="#1d4ed8", text_color="#ffffff", priority=10),
+    dict(title="“Dovon” choyxonasi — 5 km", text="Issiq choy, Jizzax somsasi, yumshoq so'ri",
+         advertiser="Choyxona “Dovon”", bg_color="#b45309", text_color="#fff7ed", priority=5),
+    dict(title="Xavfsiz haydang!", text="Tezlik — sekin, hayot — uzoq. Kamarni taqing!",
+         advertiser="Ijtimoiy reklama", bg_color="#15803d", text_color="#ffffff", priority=8),
+    dict(title="Usta Shavkat — shinomontaj 24/7", text="Qishki balon — dovondan oldin!",
+         advertiser="Usta Shavkat", bg_color="#0f172a", text_color="#facc15", priority=3),
+]
+
+# ---------------------------------------------------------------------------
+# DO'KON MAHSULOTLARI (Click / Payme)
+# ---------------------------------------------------------------------------
+SHOP_PRODUCTS: list[dict] = [
+    dict(sku="diamonds_100", title="100 olmos", product_type="diamonds", price_uzs=12_000, diamonds=100, sort_order=1),
+    dict(sku="diamonds_550", title="550 olmos", product_type="diamonds", price_uzs=55_000, diamonds=550,
+         badge="Xit!", sort_order=2),
+    dict(sku="diamonds_1200", title="1200 olmos", product_type="diamonds", price_uzs=110_000, diamonds=1200,
+         badge="+10% bonus", sort_order=3),
+    dict(sku="coins_5m", title="5 000 000 o'yin so'mi", product_type="coins", price_uzs=25_000, coins=5_000_000,
+         sort_order=4),
+    dict(sku="vip_30", title="VIP litsenziya — 30 kun", product_type="vip_license", price_uzs=39_000, vip_days=30,
+         description="VIP mijozlar, +20% yo'l haqi, BYD elektromobilga ruxsat, reklamasiz pitak.", sort_order=5),
+    dict(sku="car_malibu_gold", title="Eksklyuziv: Malibu 2 “Oltin”", product_type="exclusive_car",
+         price_uzs=99_000, car_slug="malibu_gold", badge="Eksklyuziv", sort_order=6),
+]

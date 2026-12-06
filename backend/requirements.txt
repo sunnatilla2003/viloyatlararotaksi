@@ -1,0 +1,33 @@
+# ============================================================
+#  Viloyatlararo Taksi: O'zbekiston Yo'llari — Backend
+#  Python 3.11+ (3.13 da sinovdan o'tgan)
+# ============================================================
+
+# --- Veb-freymvork va server ---
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20          # forma (login) va fayl yuklash uchun
+
+# --- Ma'lumotlar bazasi (async) ---
+SQLAlchemy[asyncio]==2.0.36
+greenlet==3.1.1                   # SQLAlchemy async uchun majburiy
+asyncpg==0.30.0                   # PostgreSQL drayveri (production)
+aiosqlite==0.20.0                 # SQLite drayveri (lokal ishga tushirish)
+alembic==1.14.0                   # migratsiyalar
+
+# --- Sozlamalar va validatsiya ---
+pydantic==2.10.4
+pydantic-settings==2.7.1
+email-validator==2.2.0
+python-dotenv==1.0.1
+
+# --- Avtorizatsiya (JWT + parol xeshlash) ---
+PyJWT==2.10.1
+bcrypt==4.2.1
+
+# --- HTTP mijoz (Click/Payme callback testlari, tashqi so'rovlar) ---
+httpx==0.28.1
+
+# --- Testlar ---
+pytest==8.3.4
+pytest-asyncio==0.25.0
